@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DePauw Campus Events</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --accent: #F2C75C; /* gold */
+            --dark: #111C24;   /* deep navy */
+            --bg: #FFFFFF;     /* white */
+            --muted: #6b7280;  /* gray */
+            --border: #e5e7eb;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+            background: #f5f5f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 380px;
+            background: var(--bg);
+            padding: 24px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            margin-bottom: 32px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            background: #f8f8f8;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            background: var(--bg);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(242, 199, 92, 0.25);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        /* Campus Card */
+        .campus-card {
+            background: transparent;
+            padding: 0;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            box-shadow: none;
+            overflow: hidden;
+        }
+        .campus-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .campus-card h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* Main Section */
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* Filter Pills */
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .filter-pill {
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: #4b5563;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-pill:hover {
+            border-color: var(--accent);
+            color: var(--dark);
+            background: rgba(242, 199, 92, 0.2);
+        }
+
+        .filter-pill.active {
+            background: var(--accent);
+            color: var(--dark);
+            border-color: var(--accent);
+        }
+
+        /* Events Section */
+        .events-section {
+            margin-top: 32px;
+        }
+
+        .events-header {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        /* Event Cards */
+        .event-card {
+            display: flex;
+            align-items: flex-start;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: var(--bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .event-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateY(-2px);
+        }
+
+        .event-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+
+        .event-icon.academic { background: #fef3c7; }
+        .event-icon.music { background: #ede9fe; }
+        .event-icon.volunteer { background: #d1fae5; }
+        .event-icon.sports { background: #fed7aa; }
+        .event-icon.social { background: #f3f4f6; }
+        .event-icon.cultural { background: #f3f4f6; }
+        .event-icon.career { background: rgba(242,199,92,0.25); }
+
+        .event-details {
+            flex: 1;
+        }
+
+        .event-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .event-info {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+
+        /* Map Container */
+        .map-section {
+            flex: 1;
+            position: relative;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .top-button {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        /* Login menu */
+        .login-menu { position: relative; }
+        .menu-panel {
+            position: absolute;
+            top: 44px;
+            right: 0;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 220px;
+            display: none;
+            overflow: hidden;
+        }
+        .menu-item {
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            background: var(--bg);
+            border: none;
+            cursor: pointer;
+            color: var(--dark);
+        }
+        .menu-item:hover { background: rgba(242,199,92,0.15); }
+
+        .login-button {
+            background: var(--bg);
+            color: var(--dark);
+            border: 1px solid var(--border);
+        }
+
+        .login-button:hover {
+            background: #f9fafb;
+            border-color: var(--accent);
+        }
+
+        .create-button {
+            background: var(--accent);
+            color: var(--dark);
+        }
+
+        .create-button:hover {
+            background: #e3b74b;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(242, 199, 92, 0.35);
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Custom Marker Styles */
+        .event-marker {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            border: 3px solid var(--bg);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .event-marker:hover {
+            transform: scale(1.1);
+        }
+
+        .marker-academic { background: #fbbf24; }
+        .marker-music { background: #ec4899; }
+        .marker-volunteer { background: #10b981; }
+        .marker-sports { background: #f97316; }
+        .marker-social { background: #8b5cf6; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Search -->
+            <div class="events-header" style="margin-bottom:8px;">Search Events</div>
+            <div class="search-container">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input type="text" class="search-input" placeholder="Search events..." id="searchInput">
+            </div>
+
+            <!-- Campus Card -->
+            <div class="campus-card">
+                <img src="depauwcampus.jpeg" alt="DePauw Campus" class="campus-image" />
+            </div>
+
+            <!-- Campus Events Section -->
+            <div>
+                <h2 class="section-title">Event Categories</h2>
+                <p class="section-subtitle">Browse by type or see all events.</p>
+
+                <!-- Filter Pills -->
+                <div class="filter-container">
+                    <button class="filter-pill active" data-category="all">All Events</button>
+                    <button class="filter-pill" data-category="sports">Sports</button>
+                    <button class="filter-pill" data-category="social">Social</button>
+                    <button class="filter-pill" data-category="cultural">Cultural</button>
+                    <button class="filter-pill" data-category="career">Career</button>
+                    <button class="filter-pill" data-category="volunteer">Volunteer</button>
+                </div>
+
+                <!-- Upcoming Events -->
+                <div class="events-section">
+                    <h3 class="events-header">Upcoming Events</h3>
+                    <div id="eventsList">
+                        <!-- Events will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="map-section">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="login-menu" id="loginMenu">
+                    <button class="top-button login-button" id="loginBtn">Login</button>
+                    <div class="menu-panel" id="loginPanel">
+                        <button class="menu-item" id="loginAttendee">Login as Student</button>
+                        <button class="menu-item" id="loginOrganizer">I'm an Organizer</button>
+                    </div>
+                </div>
+                <button class="top-button login-button" id="profileBtn" style="display:none;">Profile</button>
+                <button class="top-button login-button" id="topSignOutBtn" style="display:none;">Sign Out</button>
+                <button class="top-button create-button" id="createBtn" onclick="window.location.href='create-event.html'">Create Event</button>
+            </div>
+            
+            <!-- Map -->
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="auth-check.js"></script>
+    <script>
+        // Event data
+        const events = [
+            {
+                id: 1,
+                title: 'Philosophy Discussion',
+                time: 'Today 3:00 PM',
+                location: 'Asbury Hall',
+                category: 'academic',
+                icon: '📚',
+                lat: 39.6405,
+                lng: -86.8610,
+                color: '#fbbf24'
+            },
+            {
+                id: 2,
+                title: 'Jazz Ensemble Concert',
+                time: 'Tonight 7:30 PM',
+                location: 'Green Center',
+                category: 'music',
+                icon: '🎵',
+                lat: 39.6412,
+                lng: -86.8625,
+                color: '#ec4899'
+            },
+            {
+                id: 3,
+                title: 'Campus Cleanup',
+                time: 'Tomorrow 9:00 AM',
+                location: 'Memorial',
+                category: 'volunteer',
+                icon: '🌱',
+                lat: 39.6398,
+                lng: -86.8603,
+                color: '#10b981'
+            },
+            {
+                id: 4,
+                title: 'Career Fair',
+                time: 'Sep 15, 1:00 PM',
+                location: 'Union Ballroom',
+                category: 'career',
+                icon: '💼',
+                lat: 39.6409,
+                lng: -86.8618,
+                color: '#F2C75C'
+            }
+        ];
+
+        // Initialize map
+        const map = L.map('map').setView([39.6395, -86.8615], 16);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Render events list
+        function renderEvents(filter = 'all') {
+            const eventsList = document.getElementById('eventsList');
+            const filteredEvents = filter === 'all' 
+                ? events 
+                : events.filter(e => e.category === filter);
+            
+            eventsList.innerHTML = filteredEvents.map(event => `
+                <div class="event-card" onclick="selectEvent(${event.id})">
+                    <div class="event-icon ${event.category}">
+                        ${event.icon}
+                    </div>
+                    <div class="event-details">
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-info">${event.time} • ${event.location}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Update markers
+            updateMarkers(filteredEvents);
+        }
+
+        // Add markers to map
+        let markers = [];
+        function updateMarkers(eventsToShow) {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            // Add new markers
+            eventsToShow.forEach(event => {
+                const icon = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div class="event-marker marker-${event.category}" style="background: ${event.color}">
+                             ${event.icon}
+                           </div>`,
+                    iconSize: [40, 40],
+                    iconAnchor: [20, 20]
+                });
+
+                const marker = L.marker([event.lat, event.lng], { icon })
+                    .addTo(map)
+                    .bindPopup(`
+                        <strong>${event.title}</strong><br>
+                        ${event.time}<br>
+                        ${event.location}
+                    `);
+                
+                markers.push(marker);
+            });
+        }
+
+        // Select event
+        function selectEvent(eventId) {
+            const event = events.find(e => e.id === eventId);
+            if (event) {
+                map.setView([event.lat, event.lng], 17);
+                const marker = markers[events.indexOf(event)];
+                if (marker) marker.openPopup();
+            }
+        }
+
+        // Filter pills
+        document.querySelectorAll('.filter-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                renderEvents(pill.dataset.category);
+            });
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = events.filter(event => 
+                event.title.toLowerCase().includes(query) ||
+                event.location.toLowerCase().includes(query)
+            );
+            
+            const eventsList = document.getElementById('eventsList');
+            eventsList.innerHTML = filtered.map(event => `
+                <div class="event-card" onclick="selectEvent(${event.id})">
+                    <div class="event-icon ${event.category}">
+                        ${event.icon}
+                    </div>
+                    <div class="event-details">
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-info">${event.time} • ${event.location}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateMarkers(filtered);
+        });
+
+        // Login role menu + auth-aware UI
+        function initAuthUI() {
+            const loginBtn = document.getElementById('loginBtn');
+            const loginPanel = document.getElementById('loginPanel');
+            const createBtn = document.getElementById('createBtn');
+            const loginMenu = document.getElementById('loginMenu');
+            const profileBtn = document.getElementById('profileBtn');
+            const topSignOutBtn = document.getElementById('topSignOutBtn');
+
+            // Toggle dropdown
+            if (loginBtn) {
+                loginBtn.addEventListener('click', () => {
+                    loginPanel.style.display = (loginPanel.style.display === 'block') ? 'none' : 'block';
+                });
+                document.getElementById('loginAttendee').addEventListener('click', () => {
+                    sessionStorage.setItem('login_role', 'attendee');
+                    window.location.href = 'signin.html';
+                });
+                document.getElementById('loginOrganizer').addEventListener('click', () => {
+                    sessionStorage.setItem('login_role', 'organizer');
+                    window.location.href = 'signin.html';
+                });
+                document.addEventListener('click', (e) => {
+                    if (!loginMenu.contains(e.target)) loginPanel.style.display = 'none';
+                });
+            }
+
+            // Hide/show based on auth + role
+            const userStr = localStorage.getItem('current_user');
+            if (userStr) {
+                // Hide login once logged in
+                if (loginMenu) loginMenu.style.display = 'none';
+                try {
+                    const user = JSON.parse(userStr);
+                    const role = user.role || 'attendee';
+                    if (profileBtn) profileBtn.style.display = 'inline-block';
+                    if (topSignOutBtn) topSignOutBtn.style.display = 'inline-block';
+                    if (profileBtn) profileBtn.onclick = () => { window.location.href = 'profile.html'; };
+                    if (topSignOutBtn) topSignOutBtn.onclick = () => { if (typeof signOut === 'function') { signOut(); } else if (window.authUtils && window.authUtils.signOut) { window.authUtils.signOut(); } else { localStorage.removeItem('current_user'); window.location.href='signin.html'; } };
+                    // Only organizers can see Create Event
+                    if (role !== 'organizer' && createBtn) {
+                        createBtn.style.display = 'none';
+                    }
+                } catch {}
+            } else {
+                // Not logged in; ensure profile/signout hidden
+                if (profileBtn) profileBtn.style.display = 'none';
+                if (topSignOutBtn) topSignOutBtn.style.display = 'none';
+            }
+        }
+
+        // Initialize
+        renderEvents();
+        initAuthUI();
+    </script>
+</body>
+</html>

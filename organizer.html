@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizer Dashboard - DePauw Events</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="app-header">
+        <div class="app-logo">
+          <span class="logo-icon">📍</span>
+          <div>
+            <h1>DePauw Events</h1>
+            <p>Organizer Dashboard</p>
+          </div>
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item"><span class="nav-icon">📍</span>Campus Map</a>
+        <a href="create-event.html" class="nav-item"><span class="nav-icon">➕</span>Create Event</a>
+        <a href="organizer.html" class="nav-item active"><span class="nav-icon">🧰</span>My Events</a>
+      </nav>
+      <div class="user-section">
+        <div class="user-info">
+          <div class="user-avatar">OR</div>
+          <div>
+            <div class="user-name">Organizer</div>
+            <div class="user-role">Organizer</div>
+          </div>
+        </div>
+        <button class="sign-out-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="events-header">
+        <h2>My Events</h2>
+        <a class="btn btn-primary" href="create-event.html">Create Event</a>
+      </div>
+
+      <div class="tabs">
+        <a href="#" class="tab active" data-tab="all">All <span id="allCount">0</span></a>
+        <a href="#" class="tab" data-tab="published">Published <span id="publishedCount">0</span></a>
+        <a href="#" class="tab" data-tab="draft">Drafts <span id="draftCount">0</span></a>
+      </div>
+
+      <div class="events-grid" id="eventsGrid"></div>
+    </main>
+  </div>
+
+  <!-- RSVP Modal -->
+  <div id="rsvpModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); align-items:center; justify-content:center; z-index:10000;">
+    <div style="background:white; border-radius:12px; width:640px; max-width:90vw; max-height:80vh; overflow:auto;">
+      <div style="padding:1rem 1.25rem; border-bottom:1px solid #e5e7eb; display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-weight:700; color:#111C24;">Event RSVPs</div>
+        <button onclick="closeRSVPModal()" class="btn btn-secondary">Close</button>
+      </div>
+      <div style="padding:1rem 1.25rem; display:flex; gap:1rem; color:#64748b;">
+        <div>👥 Total: <strong id="totalRSVPs">0</strong></div>
+        <div>Capacity: <strong id="maxCapacity">Unlimited</strong></div>
+        <div>Spots left: <strong id="spotsLeft">—</strong></div>
+      </div>
+      <div style="padding:0 1.25rem 1rem;">
+        <div id="attendeesList"></div>
+      </div>
+      <div style="padding:0.75rem 1.25rem; border-top:1px solid #e5e7eb; display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button class="btn btn-secondary" onclick="exportRSVPs()">Export CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth-check.js"></script>
+  <script>
+    // Gate access to organizers only
+    (function(){
+      const uStr = localStorage.getItem('current_user');
+      if (!uStr) { window.location.href='signin.html'; return; }
+      try {
+        const u = JSON.parse(uStr);
+        if ((u.role||'attendee') !== 'organizer') {
+          alert('Organizer access required');
+          window.location.href='profile.html';
+        }
+        // Fill sidebar header
+        document.querySelector('.user-name').textContent = u.name || u.email;
+        document.querySelector('.user-role').textContent = 'Organizer';
+        document.querySelector('.user-avatar').textContent = (u.name||u.email).split(' ').map(s=>s[0]).join('').toUpperCase().slice(0,2);
+      } catch {}
+    })();
+  </script>
+  <script src="my-events.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - DePauw Campus Events</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #111C24;
+        }
+
+        .signin-container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            max-width: 440px;
+            width: 100%;
+            padding-top: 16px;
+        }
+
+        .signin-header {
+            background: transparent;
+            padding: 2.5rem 2rem 1.5rem;
+            text-align: center;
+            color: #111C24;
+        }
+
+        .logo {
+            width: 88px;
+            height: 88px;
+            background: #111C24;
+            border-radius: 50%;
+            margin: 0 auto 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.2rem;
+        }
+
+        .signin-header h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+
+        .signin-header p {
+            font-size: 1rem;
+            color: #6b7280;
+        }
+
+        .signin-form { padding: 2rem; }
+
+        /* Role buttons */
+        .role-button {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: #ffffff;
+            color: #111C24;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+        .role-button:hover { border-color: #F2C75C; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .role-group { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+        .muted { color:#6b7280; font-size:0.95rem; }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #F2C75C;
+            box-shadow: 0 0 0 3px rgba(242, 199, 92, 0.2);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.8125rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .signin-button {
+            width: 100%;
+            padding: 0.875rem;
+            background: #F2C75C;
+            color: #111C24;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 1rem;
+        }
+
+        .signin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(242, 199, 92, 0.35);
+        }
+
+        .signin-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .divider-text {
+            padding: 0 1rem;
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+
+        .google-button {
+            width: 100%;
+            padding: 0.875rem;
+            background: white;
+            color: #374151;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .google-button:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .google-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .signup-link a {
+            color: #F2C75C;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f4f6;
+            border-top: 2px solid #6366f1;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="signin-container">
+        <div class="signin-header">
+            <div class="logo">📍</div>
+            <h1>Welcome to EventAtlas</h1>
+            <p class="muted">Sign in to continue</p>
+        </div>
+
+        <div class="signin-form">
+            <!-- Role selection -->
+            <div class="role-group">
+                <button id="roleAttendee" class="role-button">👤 Login as Student</button>
+                <button id="roleOrganizer" class="role-button">👥 Login as Organizer</button>
+            </div>
+
+            <!-- Existing email/password form kept hidden (optional) -->
+            <form id="signinForm" style="display:none;">
+                <div class="form-group">
+                    <label class="form-label">DePauw Email</label>
+                    <input 
+                        type="email" 
+                        class="form-input" 
+                        id="email" 
+                        placeholder="your.name@depauw.edu"
+                        required
+                    >
+                    <div class="error-message" id="emailError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input 
+                        type="password" 
+                        class="form-input" 
+                        id="password" 
+                        placeholder="Enter your password"
+                        required
+                    >
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <button type="submit" class="signin-button" id="signinBtn">
+                    Sign In
+                </button>
+
+                <div class="error-message" id="generalError"></div>
+            </form>
+
+            <button class="google-button" id="googleSignInBtn" style="display:none;">
+                <svg class="google-icon" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Sign in with DePauw Google
+            </button>
+
+            <div class="signup-link" style="display:none;">
+                Don't have an account? <a href="signup.html">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-message" id="successMessage">
+        Sign in successful! Redirecting...
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <script>
+        // Firebase configuration - REPLACE WITH YOUR CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyB3utZ1a7AgboBIpSwekCCjw7tnaANl4bc",
+            authDomain: "sample-depauweventmap.firebaseapp.com",
+            projectId: "sample-depauweventmap",
+            storageBucket: "sample-depauweventmap.firebasestorage.app",
+            messagingSenderId: "787823402182",
+            appId: "1:787823402182:web:f1d2c7f3b1ca2275488bc7",
+            measurementId: "G-DNJ670YP59"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        // Handle explicit logout requests to avoid redirect loops
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            const isLogout = params.get('logout') === '1';
+            if (isLogout) {
+                try { localStorage.removeItem('current_user'); } catch {}
+                auth.signOut().finally(() => {
+                    // Clean the URL (remove ?logout=1)
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState({}, document.title, 'signin.html');
+                    }
+                });
+            }
+        })();
+
+        // Check if user is already signed in
+        auth.onAuthStateChanged((user) => {
+            const params = new URLSearchParams(window.location.search);
+            const isLogout = params.get('logout') === '1';
+            if (user && window.location.pathname.includes('signin.html') && !isLogout) {
+                // Ensure local session exists; if not, create it from Firebase user
+                if (!localStorage.getItem('current_user')) {
+                    const role = sessionStorage.getItem('login_role') || 'attendee';
+                    localStorage.setItem('current_user', JSON.stringify({
+                        email: user.email,
+                        uid: user.uid,
+                        name: user.displayName || (user.email || '').split('@')[0],
+                        role
+                    }));
+                }
+                // Redirect to main app
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Sign in form handler (unused in new UI, remains for fallback)
+        document.getElementById('signinForm') && document.getElementById('signinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const signinBtn = document.getElementById('signinBtn');
+            
+            // Reset error messages
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+            
+            // Validate DePauw email
+            if (!email.endsWith('@depauw.edu')) {
+                document.getElementById('emailError').textContent = 'Please use your DePauw email address';
+                document.getElementById('emailError').style.display = 'block';
+                return;
+            }
+            
+            // Disable button and show loading
+            signinBtn.disabled = true;
+            signinBtn.textContent = 'Signing in...';
+            
+            try {
+                // Sign in with Firebase
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                
+                // Store user info in localStorage
+                localStorage.setItem('current_user', JSON.stringify({
+                    email: userCredential.user.email,
+                    uid: userCredential.user.uid,
+                    name: email.split('@')[0].replace('.', ' ').split(' ').map(word => 
+                        word.charAt(0).toUpperCase() + word.slice(1)
+                    ).join(' '),
+                    role: sessionStorage.getItem('login_role') || 'attendee'
+                }));
+                
+                // Show success message
+                document.getElementById('successMessage').style.display = 'block';
+                
+                // Redirect to main app
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+                
+            } catch (error) {
+                // Handle errors
+                signinBtn.disabled = false;
+                signinBtn.textContent = 'Sign In';
+                
+                console.error('Email sign in error:', error.code, error.message);
+                switch(error.code) {
+                    case 'auth/user-not-found':
+                        document.getElementById('emailError').textContent = 'No account found with this email';
+                        document.getElementById('emailError').style.display = 'block';
+                        break;
+                    case 'auth/wrong-password':
+                        document.getElementById('passwordError').textContent = 'Incorrect password';
+                        document.getElementById('passwordError').style.display = 'block';
+                        break;
+                    case 'auth/invalid-credential':
+                    case 'auth/invalid-login-credentials':
+                        document.getElementById('generalError').textContent = 'Invalid email or password';
+                        document.getElementById('generalError').style.display = 'block';
+                        break;
+                    case 'auth/invalid-email':
+                        document.getElementById('emailError').textContent = 'Invalid email address';
+                        document.getElementById('emailError').style.display = 'block';
+                        break;
+                    case 'auth/too-many-requests':
+                        document.getElementById('generalError').textContent = 'Too many failed attempts. Please try again later.';
+                        document.getElementById('generalError').style.display = 'block';
+                        break;
+                    case 'auth/operation-not-allowed':
+                        document.getElementById('generalError').textContent = 'Email/password sign-in is disabled for this project. Enable it in Firebase Console > Authentication > Sign-in method.';
+                        document.getElementById('generalError').style.display = 'block';
+                        break;
+                    case 'auth/network-request-failed':
+                        document.getElementById('generalError').textContent = 'Network error. Serve files over http://localhost (not file://) and check your connection.';
+                        document.getElementById('generalError').style.display = 'block';
+                        break;
+                    default:
+                        document.getElementById('generalError').textContent = 'An error occurred. Please try again.';
+                        document.getElementById('generalError').style.display = 'block';
+                }
+            }
+        });
+
+        // Google Sign In
+        const googleBtn = document.getElementById('googleSignInBtn');
+        googleBtn.addEventListener && googleBtn.addEventListener('click', async () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({
+                'hd': 'depauw.edu' // Restrict to DePauw domain
+            });
+            
+            try {
+                const result = await auth.signInWithPopup(provider);
+                
+                // Check if email is from DePauw
+                if (!result.user.email.endsWith('@depauw.edu')) {
+                    await auth.signOut();
+                    document.getElementById('generalError').textContent = 'Please use your DePauw Google account';
+                    document.getElementById('generalError').style.display = 'block';
+                    return;
+                }
+                
+                // Store user info
+                localStorage.setItem('current_user', JSON.stringify({
+                    email: result.user.email,
+                    uid: result.user.uid,
+                    name: result.user.displayName || result.user.email.split('@')[0],
+                    role: sessionStorage.getItem('login_role') || 'attendee'
+                }));
+                
+                // Show success and redirect
+                document.getElementById('successMessage').style.display = 'block';
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Google sign in error:', error.code, error.message);
+                const el = document.getElementById('generalError');
+                switch (error.code) {
+                    case 'auth/popup-blocked':
+                        el.textContent = 'Popup was blocked. Allow popups for this site and try again.';
+                        break;
+                    case 'auth/popup-closed-by-user':
+                        el.textContent = 'Popup was closed before completing sign in.';
+                        break;
+                    case 'auth/operation-not-allowed':
+                        el.textContent = 'Google sign-in is disabled for this project. Enable it in Firebase Console > Authentication > Sign-in method.';
+                        break;
+                    case 'auth/unauthorized-domain':
+                        el.textContent = 'This domain is not authorized for OAuth operations. Add your dev domain (e.g., localhost) in Firebase Console > Authentication > Settings > Authorized domains.';
+                        break;
+                    case 'auth/operation-not-supported-in-this-environment':
+                        el.textContent = 'This environment does not support popups. Serve over http://localhost (not file://) or use a modern browser.';
+                        break;
+                    case 'auth/network-request-failed':
+                        el.textContent = 'Network error. Check your connection and try again.';
+                        break;
+                    default:
+                        el.textContent = 'Google sign in failed. Please try again.';
+                }
+                el.style.display = 'block';
+            }
+        });
+
+        // New role buttons trigger Google flow directly
+        function startRoleLogin(role) {
+            sessionStorage.setItem('login_role', role);
+            // Trigger Google popup using existing handler
+            const btn = document.getElementById('googleSignInBtn');
+            if (btn) btn.click();
+        }
+        document.getElementById('roleAttendee').addEventListener('click', (e) => { e.preventDefault(); startRoleLogin('attendee'); });
+        document.getElementById('roleOrganizer').addEventListener('click', (e) => { e.preventDefault(); startRoleLogin('organizer'); });
+    </script>
+</body>
+</html>

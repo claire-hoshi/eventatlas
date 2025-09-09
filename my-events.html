@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Events - DePauw Campus Events</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+            background: #f5f5f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .app-logo h1 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .app-logo p {
+            font-size: 0.8125rem;
+            color: #6b7280;
+        }
+
+        /* Navigation */
+        .nav-menu {
+            flex: 1;
+            padding: 0.5rem 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 1.5rem;
+            color: #4b5563;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            font-size: 0.9375rem;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: #f9fafb;
+            color: #111827;
+        }
+
+        .nav-item.active {
+            color: #0891b2;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #0891b2;
+        }
+
+        .nav-icon {
+            font-size: 1.125rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* User Section */
+        .user-section {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+            font-size: 0.8125rem;
+        }
+
+        .user-name {
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: #111827;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .sign-out-btn {
+            width: 100%;
+            padding: 0.5rem;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            color: #4b5563;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .sign-out-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #f9fafb;
+        }
+
+        /* Header */
+        .content-header {
+            background: white;
+            padding: 2rem 2.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .content-header h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .content-header p {
+            color: #6b7280;
+            font-size: 0.9375rem;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 2.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .tab {
+            padding: 1rem 0;
+            color: #6b7280;
+            text-decoration: none;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s ease;
+            font-weight: 500;
+            font-size: 0.9375rem;
+            cursor: pointer;
+        }
+
+        .tab:hover {
+            color: #111827;
+        }
+
+        .tab.active {
+            color: #0891b2;
+            border-bottom-color: #0891b2;
+        }
+
+        /* Events Container */
+        .events-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 2.5rem;
+        }
+
+        .events-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Event Cards Grid */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Event Card */
+        .saved-event-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .saved-event-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .event-image {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .event-content {
+            padding: 1.25rem;
+        }
+
+        .event-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .event-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: #f0f1ff;
+            color: #6366f1;
+        }
+
+        .event-status {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #10b981;
+        }
+
+        .event-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .event-org {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .event-info-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .action-button {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 0.5rem;
+            color: #4b5563;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .action-button:hover {
+            background: #f9fafb;
+            border-color: #0891b2;
+            color: #0891b2;
+        }
+
+        .action-button.primary {
+            background: #0891b2;
+            color: white;
+            border-color: #0891b2;
+        }
+
+        .action-button.primary:hover {
+            background: #0e7490;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-message {
+            margin-bottom: 1.5rem;
+        }
+
+        .browse-button {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: #0891b2;
+            color: white;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .browse-button:hover {
+            background: #0e7490;
+            transform: translateY(-1px);
+        }
+
+        /* Category colors */
+        .category-academic { background: #fef3c7; color: #92400e; }
+        .category-arts { background: #ede9fe; color: #6b21a8; }
+        .category-sports { background: #fed7aa; color: #9a3412; }
+        .category-social { background: #fce7f3; color: #9f1239; }
+        .category-workshop { background: #fee2e2; color: #991b1b; }
+        .category-club { background: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="app-header">
+                <div class="app-logo">
+                    <div class="logo-icon">📍</div>
+                    <div>
+                        <h1>DePauw Events</h1>
+                        <p>Campus Event Map</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📍</span>
+                    Campus Map
+                </a>
+                <a href="create-event.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    Create Event
+                </a>
+                <a href="my-events.html" class="nav-item active">
+                    <span class="nav-icon">📋</span>
+                    My Events
+                </a>
+            </nav>
+
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">CH</div>
+                    <div class="user-details">
+                        <div class="user-name">Claire Hoshi</div>
+                        <div class="user-role">Student Government</div>
+                    </div>
+                </div>
+                <button class="sign-out-btn">Sign Out</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="content-header">
+                <div class="header-content">
+                    <h2>My Events</h2>
+                    <p>View and manage your saved events and RSVPs</p>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs-container">
+                <div class="tabs">
+                    <div class="tab active" data-tab="saved">Saved Events</div>
+                    <div class="tab" data-tab="rsvp">My RSVPs</div>
+                    <div class="tab" data-tab="past">Past Events</div>
+                </div>
+            </div>
+
+            <!-- Events Container -->
+            <div class="events-container">
+                <div class="events-wrapper">
+                    <div class="events-grid" id="eventsGrid">
+                        <!-- Events will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mock data for saved events
+        const savedEvents = [
+            {
+                id: 1,
+                title: 'Philosophy Department Lecture: Ethics in AI',
+                organization: 'Philosophy Department',
+                category: 'academic',
+                date: 'January 18, 2024',
+                time: '2:00 PM',
+                location: 'Asbury Hall Room 201',
+                icon: '📚',
+                saved: true,
+                rsvp: false
+            },
+            {
+                id: 2,
+                title: 'Art Gallery Opening: Student Exhibitions',
+                organization: 'Art Department',
+                category: 'arts',
+                date: 'January 22, 2024',
+                time: '6:00 PM',
+                location: 'Peeler Art Center',
+                icon: '🎨',
+                saved: true,
+                rsvp: true
+            },
+            {
+                id: 3,
+                title: 'Basketball vs. Wabash College',
+                organization: 'Athletics Department',
+                category: 'sports',
+                date: 'January 23, 2024',
+                time: '7:00 PM',
+                location: 'Neal Fieldhouse',
+                icon: '🏀',
+                saved: true,
+                rsvp: true
+            }
+        ];
+
+        // RSVP persistence helpers
+        const RSVP_KEY = 'rsvp_store_v1';
+        const RSVP_REGISTRY = 'rsvp_registry_v1';
+        function getCurrentUserEmail() {
+            try {
+                const u = JSON.parse(localStorage.getItem('current_user') || '{}');
+                return u.email || 'guest@local';
+            } catch { return 'guest@local'; }
+        }
+        function loadRsvpSet() {
+            const email = getCurrentUserEmail();
+            const store = JSON.parse(localStorage.getItem(RSVP_KEY) || '{}');
+            const list = store[email] || [];
+            return new Set(list);
+        }
+        function saveRsvpSet(set) {
+            const email = getCurrentUserEmail();
+            const store = JSON.parse(localStorage.getItem(RSVP_KEY) || '{}');
+            store[email] = Array.from(set);
+            localStorage.setItem(RSVP_KEY, JSON.stringify(store));
+        }
+        function addToRegistry(eventId) {
+            const reg = JSON.parse(localStorage.getItem(RSVP_REGISTRY) || '{}');
+            const email = getCurrentUserEmail();
+            const user = JSON.parse(localStorage.getItem('current_user') || '{}');
+            const entry = { email, name: user.name || email.split('@')[0], ts: Date.now() };
+            const list = reg[eventId] || [];
+            if (!list.find(r => r.email === email)) list.push(entry);
+            reg[eventId] = list;
+            localStorage.setItem(RSVP_REGISTRY, JSON.stringify(reg));
+        }
+        function removeFromRegistry(eventId) {
+            const reg = JSON.parse(localStorage.getItem(RSVP_REGISTRY) || '{}');
+            const email = getCurrentUserEmail();
+            const list = (reg[eventId] || []).filter(r => r.email !== email);
+            reg[eventId] = list;
+            localStorage.setItem(RSVP_REGISTRY, JSON.stringify(reg));
+        }
+        // Apply stored RSVPs to local arrays
+        function applyStoredRsvps() {
+            const rsvpSet = loadRsvpSet();
+            [savedEvents, pastEvents].forEach(arr => arr.forEach(e => {
+                if (rsvpSet.has(e.id)) e.rsvp = true; else e.rsvp = false;
+            }));
+        }
+        applyStoredRsvps();
+        const pastEvents = [
+            {
+                id: 4,
+                title: 'Welcome Week Mixer',
+                organization: 'Student Activities Board',
+                category: 'social',
+                date: 'January 15, 2024',
+                time: '7:00 PM',
+                location: 'Union Building Ballroom',
+                icon: '🎉',
+                saved: true,
+                rsvp: true
+            }
+        ];
+
+        let currentTab = 'saved';
+
+        // Render events based on current tab
+        function renderEvents() {
+            const grid = document.getElementById('eventsGrid');
+            let eventsToShow = [];
+
+            switch(currentTab) {
+                case 'saved':
+                    eventsToShow = savedEvents;
+                    break;
+                case 'rsvp':
+                    eventsToShow = savedEvents.filter(e => e.rsvp);
+                    break;
+                case 'past':
+                    eventsToShow = pastEvents;
+                    break;
+            }
+
+            if (eventsToShow.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-icon">📭</div>
+                        <div class="empty-title">No events yet</div>
+                        <div class="empty-message">
+                            ${currentTab === 'saved' ? "You haven't saved any events yet." : 
+                              currentTab === 'rsvp' ? "You haven't RSVP'd to any events." : 
+                              "You don't have any past events."}
+                        </div>
+                        <a href="index.html" class="browse-button">Browse Events</a>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = eventsToShow.map(event => `
+                <div class="saved-event-card">
+                    <div class="event-image">
+                        ${event.icon}
+                    </div>
+                    <div class="event-content">
+                        <div class="event-meta">
+                            <span class="event-category category-${event.category}">
+                                ${event.category.charAt(0).toUpperCase() + event.category.slice(1)}
+                            </span>
+                            ${event.rsvp ? '<span class="event-status">✅ RSVP\'d</span>' : ''}
+                        </div>
+                        <h3 class="event-title">${event.title}</h3>
+                        <div class="event-org">${event.organization}</div>
+                        <div class="event-info-row">
+                            📅 ${event.date}
+                        </div>
+                        <div class="event-info-row">
+                            ⏰ ${event.time}
+                        </div>
+                        <div class="event-info-row">
+                            📍 ${event.location}
+                        </div>
+                        <div class="event-actions">
+                            <a href="index.html" class="action-button">View on Map</a>
+                            ${!event.rsvp && currentTab !== 'past' ? 
+                                '<button class="action-button primary" onclick="rsvpEvent(' + event.id + ')">RSVP</button>' : 
+                                currentTab !== 'past' ? '<button class="action-button" onclick="cancelRsvp(' + event.id + ')">Cancel RSVP</button>' : ''
+                            }
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentTab = tab.dataset.tab;
+                renderEvents();
+            });
+        });
+
+        // RSVP functions
+        function rsvpEvent(eventId) {
+            const set = loadRsvpSet();
+            set.add(eventId);
+            saveRsvpSet(set);
+            addToRegistry(eventId);
+            applyStoredRsvps();
+            renderEvents();
+            showNotification('RSVP confirmed!');
+        }
+
+        function cancelRsvp(eventId) {
+            const set = loadRsvpSet();
+            set.delete(eventId);
+            saveRsvpSet(set);
+            removeFromRegistry(eventId);
+            applyStoredRsvps();
+            renderEvents();
+            showNotification('RSVP cancelled');
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #10b981;
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                animation: slideUp 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Sign out
+        document.querySelector('.sign-out-btn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to sign out?')) {
+                localStorage.removeItem('current_user');
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Initialize
+        renderEvents();
+
+        // Add animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideUp {
+                from {
+                    transform: translateY(100px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+    <script src="auth-check.js"></script>
+</body>
+</html>

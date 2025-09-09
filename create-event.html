@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event - DePauw Events</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <script>
+        // Organizer-only access
+        (function(){
+            const uStr = localStorage.getItem('current_user');
+            try {
+                const u = JSON.parse(uStr||'{}');
+                if (!u.email) { window.location.href='signin.html'; }
+                else if ((u.role||'attendee') !== 'organizer') { alert('Organizer access required'); window.location.href='profile.html'; }
+            } catch { window.location.href='signin.html'; }
+        })();
+    </script>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="app-header">
+                <div class="app-logo">
+                    <span class="logo-icon">📍</span>
+                    <div>
+                        <h1>DePauw Events</h1>
+                        <p>Campus Event Map</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📍</span>
+                    Campus Map
+                </a>
+                <a href="#" class="nav-item active">
+                    <span class="nav-icon">➕</span>
+                    Create Event
+                </a>
+                <a href="my-events.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    My Events
+                </a>
+                <a href="#" class="nav-item admin-console" style="display: none;">
+                    <span class="nav-icon">⚙️</span>
+                    Admin Console
+                </a>
+            </nav>
+
+            <div class="user-section">
+                <div class="user-info">
+                    <div class="user-avatar">CH</div>
+                    <div class="user-details">
+                        <div class="user-name">Claire Hoshi</div>
+                        <div class="user-role">Student Government</div>
+                    </div>
+                </div>
+                <button class="sign-out-btn">Sign Out</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h2>Create New Event</h2>
+                <p>Share your event with the DePauw community</p>
+            </div>
+
+            <div class="form-container">
+                <form id="createEventForm">
+                    <!-- Event Details Section -->
+                    <div class="form-section">
+                        <h3>📝 Event Details</h3>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Event Title <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input" id="eventTitle" 
+                                       placeholder="Enter event title" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Organization <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input" id="organization" 
+                                       placeholder="Your organization/department" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Category <span class="required">*</span>
+                                </label>
+                                <select class="form-select" id="category" required>
+                                    <option value="">Select category</option>
+                                    <option value="academic">Academic</option>
+                                    <option value="arts">Arts</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="social">Social</option>
+                                    <option value="workshop">Workshop</option>
+                                    <option value="club">Club Meeting</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Contact Email</label>
+                                <input type="email" class="form-input" id="contactEmail" 
+                                       placeholder="kureahoshi_2026@depauw.edu">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Start Date & Time <span class="required">*</span>
+                                </label>
+                                <input type="datetime-local" class="form-input" id="startDateTime" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">End Date & Time</label>
+                                <input type="datetime-local" class="form-input" id="endDateTime">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Max Attendees</label>
+                                <input type="number" class="form-input" id="maxAttendees" 
+                                       placeholder="Optional" min="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Event Image</label>
+                                <div class="file-input-wrapper">
+                                    <label for="eventImage" class="file-input-label">
+                                        Choose File
+                                    </label>
+                                    <input type="file" id="eventImage" class="file-input" 
+                                           accept="image/*">
+                                    <span id="fileName">No file chosen</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-textarea" id="description" 
+                                          placeholder="Describe your event..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location Section -->
+                    <div class="form-section">
+                        <h3>📍 Location Details</h3>
+                        
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label class="form-label">
+                                    Location Name <span class="required">*</span>
+                                </label>
+                                <input type="text" class="form-input" id="locationName" 
+                                       placeholder="e.g., Julian Science Center Room 140" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Building</label>
+                                <select class="form-select" id="building">
+                                    <option value="">Select building</option>
+                                    <option value="asbury">Asbury Hall</option>
+                                    <option value="julian">Julian Science Center</option>
+                                    <option value="peeler">Peeler Art Center</option>
+                                    <option value="union">Union Building</option>
+                                    <option value="neal">Neal Fieldhouse</option>
+                                    <option value="prevo">Prevo Career Center</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Room Number</label>
+                                <input type="text" class="form-input" id="roomNumber" 
+                                       placeholder="e.g., 140">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Options Section -->
+                    <div class="form-section">
+                        <h3>⚙️ Additional Options</h3>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Event Type</label>
+                                <select class="form-select" id="eventType">
+                                    <option value="public">Public</option>
+                                    <option value="students">Students Only</option>
+                                    <option value="faculty">Faculty/Staff Only</option>
+                                    <option value="invite">Invite Only</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Registration Required</label>
+                                <select class="form-select" id="registrationRequired">
+                                    <option value="no">No</option>
+                                    <option value="yes">Yes</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label class="form-label">Tags</label>
+                                <input type="text" class="form-input" id="tags" 
+                                       placeholder="Add tags separated by commas (e.g., networking, career, professional)">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="saveDraftBtn">Save as Draft</button>
+                <button type="submit" class="btn btn-primary" form="createEventForm">Publish Event</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="create-event.js"></script>
+</body>
+</html>
